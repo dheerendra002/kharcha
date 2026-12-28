@@ -1,22 +1,124 @@
-# Kharcha – private SMS expense tracker
+<div align="center">
 
-- `web/` – the app (UI + `core.js` SMS reader). Same code runs in the browser preview and on the phone.
-- `android/` – thin Android wrapper (WebView + SMS / UPI-notification bridge).
-- `tests/` – reader tests: `node --test tests/core.test.js`
-- `private/` – your SMS copied from the phone (never committed, never uploaded).
+# ₹ Kharcha
 
-## Preview in the browser
-    node preview/server.js        # then open http://localhost:5173
+**Know where your money goes, without handing your bank messages to anyone.**
 
-Refresh SMS from the phone (USB debugging on):
-    preview/pull-sms.sh
+Kharcha (खर्चा, "spending") is a private expense tracker for Android that builds itself from the bank and UPI SMS already on your phone.
+No sign-up, no bank login, no typing in every chai and auto ride.
 
-## Build & install on the phone
-    cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@17 ~/.local/gradle-8.10.2/bin/gradle assembleDebug
-    adb install -r app/build/outputs/apk/debug/app-debug.apk
+`Android 8+` · `Indian banks, cards & UPI` · `100% on-device` · `Optional Gemini AI insights`
 
-## Categorisation
-1. Your labels / fixes (always win)
-2. Built-in merchant list, UPI app notification names, Gemini answers (optional, business names only)
-3. Learned from your labels (on-device)
-4. Otherwise "Everyday UPI" – big ones show up in the Review tab
+</div>
+
+---
+
+## Why Kharcha?
+
+Most of your spending is already written down. Every UPI payment, card swipe and ATM withdrawal sends you an SMS. But hundreds of those messages tell you nothing about the month as a whole.
+
+Popular finance apps can fix that, but they usually upload your SMS or link your bank account to their servers. Kharcha does the same job **entirely on your phone**.
+
+## What it does
+
+- 📩 **Reads your bank SMS automatically:** HDFC, ICICI, SBI, Axis, Kotak and 40+ other banks, credit cards, UPI and Amazon Pay.
+- 🏷️ **Sorts every payment into categories:** groceries, food, travel, rent, shopping, bills, health and more, plus your own categories.
+- 🔔 **Asks you right after you pay:** a notification with three category buttons appears when a payment SMS arrives. One tap and it's sorted.
+- 📲 **Finds real names behind hidden UPI IDs.** It matches GPay/PhonePe payment notifications, so `*cnoz@paytm` becomes "Apollo Pharmacy".
+- 🧠 **Learns from you.** Label a payee once and every past and future payment to them follows. Similar unknown payments are guessed for you.
+- 📊 **Shows where it went:**
+  - monthly totals that turn amber or red when you're running ahead of your 3-month average;
+  - a month-by-month chart;
+  - a tappable category donut;
+  - a day-by-day chart you can drill into.
+- 👛 **Doesn't count money twice.** Self transfers, credit card bill payments, investments and gift-card top-ups (e.g. Amazon Pay) are kept out of spending. Purchases made with that balance are counted when they happen.
+- ↩️ **Easy fixes:** quick Review of only the big payments, Undo after every change, and backup/restore of your labels.
+
+## What it tracks
+
+| | |
+|---|---|
+| **Spending** | UPI payments, debit & credit card spends, net banking, IMPS/NEFT transfers, ATM cash |
+| **Categories** | 20+ built-in (Groceries, Food & drinks, Travel, Rent, Bills, Health, Shopping…) and any you add |
+| **People vs shops** | Transfers to people kept apart from everyday UPI spends at shops and stalls |
+| **Trends** | This month vs last month and your 3-month average, biggest category, biggest day, daily average |
+| **Wallets** | Amazon Pay balance (from Amazon's own SMS) and gift-card loads |
+| **Kept out of spending** | Money in, self transfers, card bill payments, investments (optional), wallet top-ups |
+
+## 🔒 Your data never leaves your phone
+
+Kharcha has no server, no account and no analytics. Your data stays on the phone:
+
+- SMS are read **on the phone** and never uploaded or copied anywhere.
+- Labels, categories and settings live in the app's private storage.
+- Android cloud backup is **turned off** for the app.
+- The app can only talk to one website, Google Gemini, and only if you switch AI on.
+- Uninstall the app and everything is gone.
+
+## ✨ AI insights (optional)
+
+Add a free [Google Gemini API key](https://aistudio.google.com/api-keys) in Settings to unlock:
+
+- **Personal spending tips:** where your money went this month, what changed since last month, and practical ways to cut back.
+- **Smarter sorting** of unfamiliar shop names (e.g. "MAGENTA ENTERPRISES" → Groceries).
+
+Only **category totals and business names** are sent. It never sends SMS text, account numbers, people's names or individual payments.
+
+You can turn AI off at any time; everything else works without it.
+
+> On Gemini's free tier, Google may use what you send to improve its products.
+
+## Screens
+
+- **Overview:** this month's spend, pace vs average, Amazon Pay balance, biggest category, charts, AI insights.
+- **Transactions:** search, filter by category, day-by-day chart, sort by amount or date.
+- **Review:** the few big auto-sorted payments worth a glance, with a ✓ to confirm.
+- **Settings:** spend alerts, UPI notification names, AI key, history length, label backup.
+
+---
+
+## For developers
+
+Kharcha is one small web app that runs in two places:
+
+```
+web/        The app: UI (app.js) + SMS reader & categoriser (core.js)
+android/    Thin Android wrapper: WebView, SMS access, spend alerts, UPI-notification listener
+preview/    Local preview server: try the app in your browser on real SMS before installing
+tests/      Reader & categoriser tests
+private/    Your SMS copied from the phone for preview (git-ignored, never committed)
+```
+
+**Try it in the browser first**
+
+```bash
+preview/pull-sms.sh          # copy SMS from a USB-connected phone (USB debugging on)
+node preview/server.js       # open http://localhost:5173
+```
+
+Without `pull-sms.sh`, the preview uses built-in sample messages.
+
+**Build & install on the phone**
+
+```bash
+cd android
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 gradle assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Install with `adb`: Play Protect may block SMS-reading apps installed from a browser download. Keep `~/.android/debug.keystore` safe; updates must be signed with the same key.
+
+**Tests**
+
+```bash
+node --test tests/core.test.js           # SMS parsing & categorisation
+cd android && gradle testDebugUnitTest   # spend-alert SMS parsing
+```
+
+**How a payment gets its category** (first match wins)
+
+1. Your own fixes and payee labels
+2. Built-in rules for card bills, wallet loads and known merchants
+3. Names from GPay/PhonePe notifications, and Gemini answers (if on)
+4. On-device learner trained on your labels
+5. People vs shops: transfers to people, or **Everyday UPI**. The big ones appear in Review.
