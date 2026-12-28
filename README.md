@@ -34,6 +34,12 @@ Your bank texts you every time you pay: every UPI payment, card swipe and ATM wi
 
 Popular finance apps can fix that, but they usually upload your SMS or link your bank account to their servers. Kharcha does all the reading, sorting and charting **on your phone**. AI tips are an extra you choose to switch on.
 
+## How it works
+
+<p align="center"><img src="docs/how-it-works.svg" width="900" alt="How Kharcha works: bank and UPI SMS are read, sorted into categories and charted on your phone; Google Gemini is optional and only receives spending summaries"></p>
+
+Everything in the green box happens on your phone. The dashed purple line is the only way anything leaves, and only if you add a Gemini key.
+
 ## What it does
 
 - 📩 **Reads your bank SMS automatically:** HDFC, ICICI, SBI, Axis, Kotak and 40+ other banks, credit cards, UPI and Amazon Pay.
