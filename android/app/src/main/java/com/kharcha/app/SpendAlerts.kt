@@ -32,7 +32,7 @@ object SpendAlerts {
 
     private val BANK_CODES = listOf(
         "HDFC", "SBI", "ICICI", "AXIS", "KOTAK", "KMB", "YESB", "IDFC", "INDUS", "IIB", "PNB", "BOB", "BARODA",
-        "CANBNK", "CANARA", "UNION", "UBI", "AUBANK", "FEDBNK", "FEDERAL", "RBL", "PAYTM", "AMEX", "SCB", "BOI",
+        "CANBNK", "CANARA", "UNION", "UBI", "AUBANK", "FEDBNK", "FEDERAL", "FEDSCP", "RBL", "PAYTM", "AMEX", "SCB", "BOI",
         "IOB", "CENTBK", "INDBNK", "DBS", "HSBC", "CITI", "JUPITER", "FIMONY", "SLICE", "ONECRD", "BOBCRD",
         "SBICRD", "SBMBNK", "EQUITAS", "UJJIVN", "IDBI", "BANDHN", "KVB", "CUB", "SIB", "DCB", "NSDL", "AIRBNK",
         "IPPB", "QCAMZN", "AMZPAY", "APAYBL",

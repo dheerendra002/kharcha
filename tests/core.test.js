@@ -305,3 +305,19 @@ test('wallet balance is the last stated one (no arithmetic); a typed balance win
   const typed = core.walletBalances(txns, { 'Amazon Pay balance': { balance: 7000, date: T + 20 * 864e5 } })['Amazon Pay balance'];
   assert.deepEqual([typed.balance, typed.source], [7000, 'manual']);
 });
+
+test('Scapia (Federal) card spends are read; Swiggy Instamart is groceries, Swiggy food is food delivery', () => {
+  const T = 1_700_000_000_000;
+  const { txns } = core.buildTransactions([
+    { id: 1, address: 'VM-FEDSCP-S', date: T, body: 'Hi! Your txn of ₹125.00 at Udupi Veg Restaurant on your Scapia Federal RuPay credit card was successful. Not you? Go to Scapia support' },
+    { id: 2, address: 'VM-HDFCBK-S', date: T + 1e6, body: 'Sent Rs.173.00\nFrom HDFC Bank A/C *1234\nTo SWIGGY INSTAMART PRIVATE \nOn 20/09/26\nRef 123456789012' },
+    { id: 3, address: 'VM-HDFCBK-S', date: T + 2e6, body: 'Sent Rs.216.00\nFrom HDFC Bank A/C *1234\nTo CREDPAYSWIGGY1\nOn 15/03/26\nRef 123456789013' },
+  ], {}, {});
+  const by = Object.fromEntries(txns.map((t) => [t.id, t]));
+  assert.deepEqual([by[1].amount, by[1].bank, by[1].category], [125, 'Scapia (Federal)', 'Food & drinks']);
+  assert.equal(by[2].category, 'Groceries');
+  assert.equal(by[3].category, 'Food delivery');
+  // A card spend at a shop named after a person is still a shop
+  const shop = core.buildTransactions([{ id: 9, address: 'VM-FEDSCP-S', date: T, body: 'Hi! Your txn of ₹140.00 at Deveramma on your Scapia Federal RuPay credit card was successful.' }], {}, {}).txns[0];
+  assert.equal(shop.category, 'Everyday UPI');
+});

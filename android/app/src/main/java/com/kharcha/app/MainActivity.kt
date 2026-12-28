@@ -104,8 +104,31 @@ class MainActivity : ComponentActivity() {
         })
     }
 
+    // Refresh the screen when a new SMS lands while Kharcha is open (needs the RECEIVE_SMS permission from Spend alerts)
+    private val newSms = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+            // Give the SMS app a moment to write it to the inbox before reading
+            web.postDelayed({ js("window.kharchaResume && kharchaResume()") }, 2500)
+        }
+    }
+    private var listening = false
+
+    override fun onPause() {
+        super.onPause()
+        if (listening) { unregisterReceiver(newSms); listening = false }
+    }
+
     override fun onResume() {
         super.onResume()
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECEIVE_SMS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            androidx.core.content.ContextCompat.registerReceiver(
+                this, newSms, android.content.IntentFilter(android.provider.Telephony.Sms.Intents.SMS_RECEIVED_ACTION),
+                android.Manifest.permission.BROADCAST_SMS, null, androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+            )
+            listening = true
+        }
         // Reload data when returning, e.g. after new SMS or after granting notification access
         if (resumedOnce) js("window.kharchaResume && kharchaResume()")
         resumedOnce = true

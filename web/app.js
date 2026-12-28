@@ -130,6 +130,7 @@
         source.sms(since), source.notifications(since).catch(() => []), source.contacts().catch(() => null),
       ]);
       state.raw = sms;
+      state.loadedAt = Date.now();
       state.notifs = notifs;
       state.contacts = contacts && contacts.length ? contacts : null;
       state.error = null;
@@ -398,6 +399,7 @@
           ${cats.length ? `<button class="pill" data-cat="${esc(cats[0][0])}">Biggest ›<b>${esc(cats[0][0].split(' ')[0])} ${short(cats[0][1].amount)}</b></button>` : ''}
         </div>
       </div>
+      ${freshLine()}
       ${needs.length ? `
         <button class="banner" data-tab-go="review">
           <span class="e">🏷️</span>
@@ -573,6 +575,21 @@
     const days = Math.floor((Date.now() - d) / DAY);
     return days < 1 ? 'today' : `${new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
   };
+  // "Checked 2 min ago · newest bank SMS 1:47 pm": how current the numbers are; tap to re-read
+  function freshLine() {
+    if (!state.loadedAt) return '';
+    const last = state.txns.reduce((a, t) => Math.max(a, t.date), 0);
+    const ago = Math.round((Date.now() - state.loadedAt) / 60000);
+    const checked = ago < 1 ? 'just now' : ago < 60 ? `${ago} min ago` : new Date(state.loadedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    const when = (d) => {
+      const day = new Date(d).toDateString() === new Date().toDateString() ? 'today'
+        : new Date(d).toDateString() === new Date(Date.now() - DAY).toDateString() ? 'yesterday'
+        : new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      return `${new Date(d).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} ${day}`;
+    };
+    return `<button class="fresh" data-action="refresh">🔄 SMS checked ${checked}${last ? ` · newest payment ${when(last)}` : ''}</button>`;
+  }
+
   function walletNote(b) {
     const d = esc(new Date(b.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
     return b.source === 'manual' ? `you set it on ${d}` : `from Amazon's SMS on ${d}`;
@@ -1169,6 +1186,7 @@
       return;
     }
     if (el('[data-action="breakdown"]')) return openBreakdown();
+    if (el('[data-action="refresh"]')) { toast('Reading SMS…'); return load(); }
     if ((x = el('[data-card]'))) return openSheet(x.dataset.card);
     if ((x = el('[data-wallet]'))) return openWalletSheet(x.dataset.wallet);
   });

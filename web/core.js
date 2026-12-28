@@ -152,7 +152,7 @@
     ['HDFC', 'HDFC'], ['SBI', 'SBI'], ['ICICI', 'ICICI'], ['AXIS', 'Axis'], ['KOTAK', 'Kotak'], ['KMB', 'Kotak'],
     ['YESB', 'Yes Bank'], ['IDFC', 'IDFC First'], ['INDUS', 'IndusInd'], ['IIB', 'IndusInd'], ['PNB', 'PNB'],
     ['BOB', 'Bank of Baroda'], ['BARODA', 'Bank of Baroda'], ['CANBNK', 'Canara'], ['CANARA', 'Canara'],
-    ['UNION', 'Union Bank'], ['UBI', 'Union Bank'], ['AUBANK', 'AU Bank'], ['FEDBNK', 'Federal'], ['FEDERAL', 'Federal'],
+    ['UNION', 'Union Bank'], ['UBI', 'Union Bank'], ['AUBANK', 'AU Bank'], ['FEDBNK', 'Federal'], ['FEDERAL', 'Federal'], ['FEDSCP', 'Scapia (Federal)'],
     ['RBL', 'RBL'], ['PAYTM', 'Paytm'], ['AMEX', 'Amex'], ['SCB', 'Standard Chartered'], ['BOI', 'Bank of India'],
     ['IOB', 'Indian Overseas'], ['CENTBK', 'Central Bank'], ['INDBNK', 'Indian Bank'], ['DBS', 'DBS'],
     ['HSBC', 'HSBC'], ['CITI', 'Citi'], ['JUPITER', 'Jupiter'], ['FIMONY', 'Fi'], ['SLICE', 'Slice'],
@@ -178,6 +178,8 @@
   const MERCHANTS = [
     [CAT.SELF, 'CRED CLUB|CREDCLUB|CRED|CREDIT CARD|CC PAYMENT|CARD PAYMENT|CCBILLPAY|BILLDESK CC|SBI CARD|SBICARD|ONECARD|AMEX|PZHDFCC|PAYZAPP CC|UPICC|SCAPIA|UNI CARDS|UNICARDS|KIWI'],
     [CAT.LOAD, 'GYFTR|GYFTRSM|SMARTBUY|GIFT CARD|GIFTCARD|EGIFT|VOUCHER|VOUCHERS|QWIKCILVER|PINE LABS GIFT|WOOHOO|AMAZON PAY BALANCE|AMAZONPAY BALANCE|ADD MONEY|WALLET LOAD|WALLET TOPUP|PAYZAPP WALLET|MOBIKWIK WALLET|PAYTM WALLET'],
+    // Instamart is Swiggy's grocery delivery; must come before the Swiggy food rule
+    ['Groceries', 'INSTAMART|SWIGGY INSTAMART|SWIGGYINSTAMART'],
     ['Food delivery', 'SWIGGY|ZOMATO|EATSURE|EATCLUB|BOX8|FAASOS|REBEL FOODS|MAGICPIN|THRIVE'],
     ['Groceries', 'BLINKIT|GROFERS|BIGBASKET|BBNOW|ZEPTO|KIRANA|INSTAMART|DMART|AVENUE SUPERMARTS|JIOMART|MORE RETAIL|SUPERMARKET|SUPERMART|GROCER|GROCERY|GROCERIES|SPENCER|NATURES BASKET|COUNTRY DELIGHT|MILKBASKET|RATNADEEP|STAR BAZAAR|RELIANCE FRESH|RELIANCE SMART|SMART BAZAAR|VEGETABLE|VEGETABLES|FRUITS|SABJI|SABZI|DAIRY|MILK|NANDINI|PROVISION|PROVISIONS|GENERAL STORE|TRADERS|KPN FRESH|FRESHTOHOME|LICIOUS|AKSHAYAKALPA|HERITAGE'],
     ['Food & drinks', 'STARBUCKS|CHAAYOS|CAFE|COFFEE|RESTAURANT|RESTRO|HOTEL|DHABA|DOMINOS|MCDONALD|MCDONALDS|KFC|PIZZA|BAKERY|BAKERS|CHAI|TEA|BURGER|SUBWAY|HALDIRAM|BIRYANI|SWEETS|ICE CREAM|ICECREAM|JUICE|KITCHEN|FOODS|FOOD|CANTEEN|MESS|DARSHINI|TIFFIN|CHAI POINT|THIRD WAVE|BLUE TOKAI|BARISTA|COSTA|WOW MOMO|BEHROUZ|MEGHANA|TOIT|A2B|ADYAR ANANDA|ADYARANANDABHAVAN|ADYAR|UDUPI|SOCIAL|BREW|TACO BELL|BASKIN|NATURALS|CAKE|BAR|PUB|BREWERY|WINES|BEVERAGES|BEVERAGE|DRINKS|SNACKS|CHAAT'],
@@ -245,10 +247,14 @@
   }
 
   /** Personal transfer heuristics: UPI P2A, a personal UPI handle with a name-like ID, or a plain person name. */
+  // A card swipe or "credit card ... at X" can only pay a shop, even if the shop is named after someone
+  const CARD_SPEND = /\b(credit|debit) card\b.*\b(txn|spent|purchase)\b|\b(txn|spent|purchase)\b.*\b(credit|debit) card\b/i;
+
   function looksLikePerson(txn) {
     const p = txn.payee;
     if (txn.p2a) return true;
     if (!p) return false;
+    if (txn.body && CARD_SPEND.test(txn.body) && !VPA.test(p)) return false;
     if (VPA.test(p)) {
       const local = p.split('@')[0];
       if (MERCHANT_VPA.test(local)) return false;
