@@ -9,13 +9,28 @@ No sign-up, no bank login, no typing in every chai and auto ride.
 
 `Android 8+` · `Indian banks, cards & UPI` · `On-device by default` · `Optional Gemini AI insights`
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/overview.png" width="230" alt="Overview: this month's spend, pace vs average and monthly chart"><br><sub><b>Your month at a glance</b></sub></td>
+    <td align="center"><img src="docs/screenshots/categories.png" width="230" alt="Where the money went, by category"><br><sub><b>Where it went</b></sub></td>
+    <td align="center"><img src="docs/screenshots/insights.png" width="230" alt="Insights and AI suggestions"><br><sub><b>Insights & AI tips</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/transactions.png" width="230" alt="Transactions filtered by category with a day-by-day chart"><br><sub><b>Drill into any day</b></sub></td>
+    <td align="center"><img src="docs/screenshots/edit.png" width="230" alt="Change a payment's category"><br><sub><b>One-tap fixes</b></sub></td>
+    <td align="center"><img src="docs/screenshots/review.png" width="230" alt="Review only the big payments"><br><sub><b>Review just the big ones</b></sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots use made-up demo data.</sub>
+
 </div>
 
 ---
 
 ## Why Kharcha?
 
-Most of your spending is already written down. Every UPI payment, card swipe and ATM withdrawal sends you an SMS. But hundreds of those messages tell you nothing about the month as a whole.
+Your bank texts you every time you pay: every UPI payment, card swipe and ATM withdrawal. So your phone already holds a record of almost everything you spend. But hundreds of scattered SMS don't tell you where the month's money actually went.
 
 Popular finance apps can fix that, but they usually upload your SMS or link your bank account to their servers. Kharcha does all the reading, sorting and charting **on your phone**. AI tips are an extra you choose to switch on.
 
@@ -104,6 +119,13 @@ node preview/server.js       # open http://localhost:5173
 ```
 
 Without `pull-sms.sh`, the preview uses built-in sample messages.
+
+**Demo data (used for the screenshots)**
+
+```bash
+node preview/make-demo-data.js                     # writes made-up SMS to demo/sms.json
+DATA_DIR=demo PORT=5181 node preview/server.js     # open http://localhost:5181
+```
 
 **Build & install on the phone**
 

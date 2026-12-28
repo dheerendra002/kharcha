@@ -21,3 +21,6 @@ node_modules/
 
 # Old v0.1 phone download page
 dist/
+
+# Made-up data for README screenshots (regenerate with preview/make-demo-data.js)
+demo/

@@ -6,7 +6,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const WEB = path.join(ROOT, 'web');
-const PRIVATE = path.join(ROOT, 'private');
+// DATA_DIR lets the README screenshots use made-up data (see preview/make-demo-data.js)
+const PRIVATE = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'private');
 const PORT = +(process.env.PORT || 5173);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json' };
 
@@ -44,7 +45,7 @@ http.createServer((req, res) => {
   });
 }).listen(PORT, '127.0.0.1', () => {
   const hasReal = fs.existsSync(path.join(PRIVATE, 'sms.json'));
-  console.log(`Kharcha preview: http://localhost:${PORT}  (${hasReal ? 'your SMS from private/sms.json' : 'sample SMS'})`);
+  console.log(`Kharcha preview: http://localhost:${PORT}  (${hasReal ? 'SMS from ' + path.relative(ROOT, PRIVATE) + '/sms.json' : 'sample SMS'})`);
 });
 
 function send(res, code, type, body) {
