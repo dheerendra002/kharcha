@@ -1,0 +1,23 @@
+# Your real SMS, contacts and anything personal — never commit
+private/
+
+# Builds
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+
+# Signing keys
+*.keystore
+*.jks
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+node_modules/
+
+# Old v0.1 phone download page
+dist/

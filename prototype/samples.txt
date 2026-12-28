@@ -1,0 +1,17 @@
+HDFCBK|Sent Rs.250.00 From HDFC Bank A/C *1234 To SWIGGY On 26/12/26 Ref 436512345678 Not You? Call 18002586161/SMS BLOCK UPI to 7308080808
+HDFCBK|Sent Rs.40.00 From HDFC Bank A/C *1234 To paytmqr2810050501011abcd@paytm On 26/12/26 Ref 436512345679 Not You? Call 18002586161
+HDFCBK|Rs.120.00 debited from HDFC Bank RuPay Credit Card XX5678 towards UPI to Q871234567@ybl on 25-12-26. UPI Ref 436512345680. Not you? Call 18002586161
+HDFCBK|Spent Rs.1,499.00 On HDFC Bank Card 5678 At AMAZON PAY INDIA On 2026-12-20:14:32:10. Not You? To Block+Reissue Call 18002586161
+HDFCBK|Rs.5000.00 credited to HDFC Bank A/c XX1234 on 24-12-26 by VPA rahul.sharma@okicici (UPI Ref No 436512345681).
+SBIUPI|Dear UPI user A/C X9876 debited by 60.0 on date 26Dec26 trf to RAMESH KIRANA STORE Refno 436512345682. If not u? call 1800111109. -SBI
+SBIINB|Your A/C XXXXX9876 has a debit by transfer of Rs 1,200.00 on 23/12/26 to BESCOM. Avl Bal Rs 45,210.50 -SBI
+ICICIB|ICICI Bank Acct XX321 debited for Rs 299.00 on 26-Dec-26; ZOMATO credited. UPI:436512345683. Call 18002662 for dispute.
+ICICIB|INR 2,150.00 spent using ICICI Bank Card XX4455 on 22-Dec-26 on BIGBASKET. Avl Limit: INR 1,20,000.00. If not you, call 1800 2662.
+AXISBK|INR 150.00 debited A/c no. XX1111 26-12-26, 13:45:10 UPI/P2M/436512345684/BLINKIT Not you? SMS BLOCKUPI Cust ID to 919951860002 Axis Bank
+KOTAKB|Sent Rs.80.00 from Kotak Bank AC X2222 to q12345678@ybl on 26-12-26.UPI Ref 436512345685. Not you, https://kotak.com/KBANKT/Fraud
+KOTAKB|Sent Rs.35.00 from Kotak Bank AC X2222 to q12345678@ybl on 27-12-26.UPI Ref 436512345686. Not you, https://kotak.com/KBANKT/Fraud
+HDFCBK|Sent Rs.649.00 From HDFC Bank A/C *1234 To UBER INDIA On 27/12/26 Ref 436512345687 Not You? Call 18002586161
+HDFCBK|123456 is your OTP for txn of Rs.2,000.00 at AMAZON on HDFC Bank Card 5678. Valid for 5 mins. Do not share OTP with anyone.
+HDFCBK|Congratulations! You are eligible for a pre-approved Personal Loan of Rs.5,00,000. Apply now: hdfc.bank.in/pl
+AXISBK|Your bill of Rs.12,340.00 for Axis Bank Credit Card XX3333 is due on 05-01-27. Pay now to avoid charges.
+JM-MOMDAD|Did you reach home? Call me when free.
