@@ -7,7 +7,7 @@
 Kharcha (खर्चा, "spending") is a private expense tracker for Android that builds itself from the bank and UPI SMS already on your phone.
 No sign-up, no bank login, no typing in every chai and auto ride.
 
-`Android 8+` · `Indian banks, cards & UPI` · `100% on-device` · `Optional Gemini AI insights`
+`Android 8+` · `Indian banks, cards & UPI` · `On-device by default` · `Optional Gemini AI insights`
 
 </div>
 
@@ -17,7 +17,7 @@ No sign-up, no bank login, no typing in every chai and auto ride.
 
 Most of your spending is already written down. Every UPI payment, card swipe and ATM withdrawal sends you an SMS. But hundreds of those messages tell you nothing about the month as a whole.
 
-Popular finance apps can fix that, but they usually upload your SMS or link your bank account to their servers. Kharcha does the same job **entirely on your phone**.
+Popular finance apps can fix that, but they usually upload your SMS or link your bank account to their servers. Kharcha does all the reading, sorting and charting **on your phone**. AI tips are an extra you choose to switch on.
 
 ## What it does
 
@@ -45,15 +45,17 @@ Popular finance apps can fix that, but they usually upload your SMS or link your
 | **Wallets** | Amazon Pay balance (from Amazon's own SMS) and gift-card loads |
 | **Kept out of spending** | Money in, self transfers, card bill payments, investments (optional), wallet top-ups |
 
-## 🔒 Your data never leaves your phone
+## 🔒 Private by design: your SMS stay on your phone
 
-Kharcha has no server, no account and no analytics. Your data stays on the phone:
+Kharcha has no server, no account and no analytics. **With AI off (the default), nothing leaves your phone.**
 
-- SMS are read **on the phone** and never uploaded or copied anywhere.
+- SMS are read **on the phone** and are never uploaded or copied anywhere, even with AI on.
 - Labels, categories and settings live in the app's private storage.
 - Android cloud backup is **turned off** for the app.
-- The app can only talk to one website, Google Gemini, and only if you switch AI on.
+- The app can only talk to one website, Google Gemini, and only after you add your own key.
 - Uninstall the app and everything is gone.
+
+**If you turn AI on**, some spending summaries are sent to Google Gemini (see below). That's your choice, and you can turn it off any time.
 
 ## ✨ AI insights (optional)
 
@@ -62,9 +64,14 @@ Add a free [Google Gemini API key](https://aistudio.google.com/api-keys) in Sett
 - **Personal spending tips:** where your money went this month, what changed since last month, and practical ways to cut back.
 - **Smarter sorting** of unfamiliar shop names (e.g. "MAGENTA ENTERPRISES" → Groceries).
 
-Only **category totals and business names** are sent. It never sends SMS text, account numbers, people's names or individual payments.
+**What gets sent to Google, and only when AI is on:**
 
-You can turn AI off at any time; everything else works without it.
+| Feature | Sent | Never sent |
+|---|---|---|
+| Spending tips (only when you tap *Get AI suggestions*) | The month's total, category totals vs your 3-month average, counts of small and UPI payments, and up to 8 shop names with what you spent at each that month | SMS text, account or card numbers, UPI IDs, references, people's names, individual payments |
+| Sorting unfamiliar shops | Business payee names only | Amounts, dates and everything above |
+
+Remove the key in Settings and nothing is sent again; everything else keeps working.
 
 > On Gemini's free tier, Google may use what you send to improve its products.
 
