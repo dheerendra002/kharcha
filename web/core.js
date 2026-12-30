@@ -439,7 +439,7 @@
 
   /** {time, pkg, title, text} -> {time, amount, name} for outgoing payments, else null. */
   function parseUpiNotification(n) {
-    if (EMAIL_APPS.has(n.pkg)) return null; // emails are handled by parseAmazonEmail
+    if (EMAIL_APPS.has(n.pkg)) return null; // Amazon emails are only recorded for now, see isAmazonEmail
     const text = [n.title, n.text].filter(Boolean).join(' • ').replace(/\s+/g, ' ').trim();
     if (!text || NOTIF_INCOMING.test(text)) return null;
     const am = text.match(/(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)/i);
@@ -456,69 +456,11 @@
     return null;
   }
 
-  // ---------- Amazon Pay payment emails, read from the Gmail notification on the phone ----------
-  // Amazon often sends no SMS for Amazon Pay balance payments, but does email. Kharcha never opens the
-  // mailbox: the phone only records Gmail notifications that mention Amazon and an amount.
+  // ---------- Amazon emails (Gmail notifications) ----------
+  // The phone records Gmail notifications that mention Amazon and an amount, so real samples can be studied.
+  // They are NOT turned into payments yet: the parser will be written from real Amazon wording, not guesses.
   const EMAIL_APPS = new Set(['com.google.android.gm']);
-  const EMAIL_PAID = /\b(payment (?:of|for)|paid|debited|deducted|spent|successful(?:ly)?|completed)\b/i;
-  const EMAIL_NOT_A_PAYMENT = /\b(refund(?:ed)?|credited|added to|top.?up|cashback|reward|scratch|offer|deal|sale|% off|coupon|otp|verification|shipped|out for delivery|delivered|arriving|order (?:placed|confirmed)|failed|declined|unsuccessful|reversed|cancel+ed|request(?:ed)?|received (?:₹|rs|inr|from)|statement|bill is due|due on)\b/i;
-  const EMAIL_SHOP = [
-    /\b(?:paid|payment (?:of|for) (?:₹|Rs\.?|INR)\s*[\d,.]+)\s+(?:(?:₹|Rs\.?|INR)\s*[\d,.]+\s+)?(?:to|at)\s+(.+?)(?:\s+(?:on|using|via|with|from|is|was|has|for|successful(?:ly)?)\b|\s*[.,!•|\n]|$)/i,
-    /\b(?:at|to)\s+([A-Z][\w&'.\- ]{1,40}?)\s+(?:is|was|has been)?\s*successful/i,
-  ];
-
-  /** Gmail notification -> { time, amount, name } for an Amazon Pay payment, else null. */
-  function parseAmazonEmail(n) {
-    if (!EMAIL_APPS.has(n.pkg)) return null;
-    const text = [n.title, n.text].filter(Boolean).join(' • ').replace(/\s+/g, ' ').trim();
-    if (!/amazon|apay/i.test(text) || !EMAIL_PAID.test(text) || EMAIL_NOT_A_PAYMENT.test(text)) return null;
-    const am = text.match(/(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)/i);
-    if (!am) return null;
-    const amount = parseFloat(am[1].replace(/,/g, ''));
-    if (!(amount > 0)) return null;
-    let name = null;
-    for (const re of EMAIL_SHOP) {
-      const m = text.match(re);
-      if (m) { name = m[1].replace(/[.,;:•|]+$/, '').trim(); break; }
-    }
-    if (name && (/^(you|your|me|amazon pay|a\.in)$/i.test(name) || name.length > 40)) name = /^a\.in$/i.test(name) ? 'Amazon' : null;
-    return { time: n.time, amount, name, text };
-  }
-
-  const EMAIL_MATCH_MS = 30 * 60 * 1000;
-
-  /**
-   * Amazon payment emails either name an SMS payment we already have (same amount, within 30 min) or
-   * are payments with no SMS at all, which become their own transactions.
-   */
-  function amazonEmailPayments(parsed, notifications) {
-    const emails = (notifications || []).map(parseAmazonEmail).filter(Boolean).sort((a, b) => a.time - b.time);
-    const used = new Set();
-    const names = {};
-    const extra = [];
-    const seenEmail = new Set();
-    for (const e of emails) {
-      const k = e.amount + ':' + Math.round(e.time / 60000);
-      if (seenEmail.has(k)) continue; // the same email notified twice
-      seenEmail.add(k);
-      let best = null;
-      for (const t of parsed) {
-        if (t.direction !== 'debit' || used.has(t.id) || Math.abs(t.amount - e.amount) > 0.01) continue;
-        const gap = Math.abs(t.date - e.time);
-        if (gap <= EMAIL_MATCH_MS && (!best || gap < best.gap)) best = { t, gap };
-      }
-      if (best) {
-        used.add(best.t.id);
-        if (e.name) names[best.t.id] = e.name;
-      } else {
-        extra.push({
-          id: 'mail:' + e.time + ':' + e.amount, date: e.time, bank: 'Amazon Pay (email)', body: e.text,
-          direction: 'debit', amount: e.amount, account: null, payee: e.name, ref: null, p2a: false, viaEmail: true,
-        });
-      }
-    }
-    return { names, extra };
-  }
+  const isAmazonEmail = (n) => EMAIL_APPS.has(n.pkg);
 
   const MATCH_WINDOW_MS = 15 * 60 * 1000;
 
@@ -577,18 +519,14 @@
       }
       parsed.push({ id: sms.id, date: sms.date, bank, body: sms.body, ...p });
     }
-    const mail = amazonEmailPayments(parsed, o.notifications);
-    parsed.push(...mail.extra);
     const matched = o.notifications && o.notifications.length
       ? matchNotifications(parsed, o.notifications)
       : { byTxnId: {}, byPayee: {} };
     const hints = Object.assign({}, o.hints || {}, matched.byPayee);
     const contacts = contactIndex(o.contacts);
     const txns = parsed.map((t) => {
-      const hint = matched.byTxnId[t.id] || mail.names[t.id] || hints[payeeKey(t.payee)] || null;
+      const hint = matched.byTxnId[t.id] || hints[payeeKey(t.payee)] || null;
       const c = classify(t, labels, overrides && overrides[t.id], hint, contacts, o.aiCats);
-      // Amazon email without a shop name: the payment is real, the shop is unknown
-      if (t.viaEmail && !t.payee && c.name === 'Unknown payee') c.name = 'Amazon Pay payment';
       return { ...t, upiName: hint, ...c };
     });
     // One example per payee, so a payee with many payments doesn't outweigh everything else
@@ -649,7 +587,7 @@
   }
 
   const api = {
-    quickKey, matchQuickLabels, parseAmazonEmail,
+    quickKey, matchQuickLabels, isAmazonEmail,
     walletBalances, contactIndex, inContacts, trainLearner, predict, aiCandidates,
     CAT, CATEGORIES, CATEGORY_BY_NAME, NOT_SPENDING,
     parse, looksLikeMissedTxn, bankFromSender, matchMerchant, isOpaque, looksLikePerson,

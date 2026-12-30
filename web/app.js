@@ -935,11 +935,13 @@
       <div class="card">
         <h3>UPI app names</h3>
         <div class="set-row"><div><div class="t">Read GPay / PhonePe / Paytm notifications</div>
-          <div class="d">Banks hide many payee names (e.g. *cnoz@paytm). Payment notifications from UPI apps show the real name. Also catches Amazon Pay payments from Amazon's email notification in Gmail, even when no SMS comes. Other emails are ignored. Read on-device only.</div></div>
+          <div class="d">Banks hide many payee names (e.g. *cnoz@paytm). Payment notifications from UPI apps show the real name. Read on-device only.</div></div>
           ${source.kind === 'phone'
             ? (notifOn ? '<span class="status on">On</span>' : '<button class="btn primary" data-action="notif-access">Turn on</button>')
             : '<span class="status off">Phone only</span>'}</div>
         <div class="set-row"><div><div class="t">Payment notifications captured</div><div class="d">${state.notifs.length} · names remembered for ${Object.keys(hints).length} payees</div></div></div>
+        <div class="set-row"><div><div class="t">Amazon emails noticed <small>(testing)</small></div>
+          <div class="d">${state.notifs.filter(K.isAmazonEmail).length} Gmail notifications from Amazon with an amount. Recorded on the phone only, not counted as payments yet.</div></div></div>
       </div>
       <div class="card">
         <h3>Spend alerts</h3>

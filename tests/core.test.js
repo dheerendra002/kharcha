@@ -322,23 +322,10 @@ test('Scapia (Federal) card spends are read; Swiggy Instamart is groceries, Swig
   assert.equal(shop.category, 'Everyday UPI');
 });
 
-test('Amazon Pay payment emails (via the Gmail notification) add payments that had no SMS, without double counting', () => {
+test('Amazon email notifications are recorded but never counted as payments (until real samples are studied)', () => {
   const T = 1_800_000_000_000;
-  const gm = (time, title, text) => ({ time, pkg: 'com.google.android.gm', title, text });
-  const sms = [{ id: 1, address: 'VM-HDFCBK-S', date: T, body: 'Txn Rs.251.00 On HDFC Bank Card 5678 At *ecom@axb  by UPI 123456789012 On 05-12 Not You?' }];
-  const notifications = [
-    gm(T + 60_000, 'Amazon Pay', 'Payment of ₹251.00 to Only Retail is successful'),           // same payment as the SMS: names it
-    gm(T + 3_600_000, 'Amazon Pay', 'Payment of ₹190.00 to Rapido was successful'),           // no SMS: new payment
-    gm(T + 3_600_000, 'Amazon Pay', 'Payment of ₹190.00 to Rapido was successful'),           // same email notified twice
-    gm(T + 7_200_000, 'Amazon.in', 'Refund of ₹499 credited to your Amazon Pay balance'),     // not spending
-    gm(T + 7_300_000, 'Amazon.in', 'Your order of ₹1,299 has been shipped'),                  // not a payment
-    gm(T + 7_400_000, 'Amazon Pay', '₹2,000 added to your Amazon Pay balance successfully'),  // top-up, not spending
-    gm(T + 7_500_000, 'Swiggy', 'Payment of ₹300 successful'),                                // not Amazon
-  ];
-  const { txns } = core.buildTransactions(sms, {}, {}, { notifications });
-  const debits = txns.filter((t) => t.direction === 'debit');
-  assert.equal(debits.length, 2);
-  assert.equal(debits.find((t) => t.id === 1).upiName, 'Only Retail');
-  const mail = debits.find((t) => t.viaEmail);
-  assert.deepEqual([mail.amount, mail.name, mail.category, mail.bank], [190, 'Rapido', 'Travel', 'Amazon Pay (email)']);
+  const notifications = [{ time: T, pkg: 'com.google.android.gm', title: 'Amazon Pay', text: 'Payment of ₹190.00 to Rapido was successful' }];
+  const { txns } = core.buildTransactions([], {}, {}, { notifications });
+  assert.equal(txns.length, 0);
+  assert.equal(core.isAmazonEmail(notifications[0]), true);
 });
