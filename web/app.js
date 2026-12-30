@@ -135,6 +135,7 @@
       state.contacts = contacts && contacts.length ? contacts : null;
       state.error = null;
       recompute();
+      openFromNotification();
     } catch (e) {
       state.error = e.message || String(e);
       render();
@@ -172,6 +173,23 @@
     if (!matches.length) return false;
     store.set('overrides', overrides);
     return true;
+  }
+
+  // Tapping a spend notification opens that payment, so any category (or a new one) can be picked
+  function openFromNotification() {
+    if (!Native || !Native.takeOpenRequest) return;
+    let req;
+    try { req = JSON.parse(Native.takeOpenRequest() || 'null'); } catch (e) { return; }
+    if (!req || !req.amount) return;
+    const t = state.txns
+      .filter((x) => x.direction === 'debit' && Math.abs(x.amount - req.amount) < 0.01 && Math.abs(x.date - req.time) < 20 * 60 * 1000)
+      .sort((a, b) => Math.abs(a.date - req.time) - Math.abs(b.date - req.time))[0];
+    if (!t) return toast(`Couldn't find the ${rupees(req.amount)} payment yet. Pull it up in Transactions.`);
+    state.month = txMonth(t);
+    state.tab = 'txns';
+    state.filter = null;
+    render();
+    openSheet(t.id);
   }
 
   // Tells the phone which buttons to offer: your most-used categories, and what known payees usually are
@@ -917,7 +935,7 @@
       <div class="card">
         <h3>UPI app names</h3>
         <div class="set-row"><div><div class="t">Read GPay / PhonePe / Paytm notifications</div>
-          <div class="d">Banks hide many payee names (e.g. *cnoz@paytm). Payment notifications from UPI apps show the real name. Read on-device only.</div></div>
+          <div class="d">Banks hide many payee names (e.g. *cnoz@paytm). Payment notifications from UPI apps show the real name. Also catches Amazon Pay payments from Amazon's email notification in Gmail, even when no SMS comes. Other emails are ignored. Read on-device only.</div></div>
           ${source.kind === 'phone'
             ? (notifOn ? '<span class="status on">On</span>' : '<button class="btn primary" data-action="notif-access">Turn on</button>')
             : '<span class="status off">Phone only</span>'}</div>

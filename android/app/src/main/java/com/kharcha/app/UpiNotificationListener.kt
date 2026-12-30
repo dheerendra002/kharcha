@@ -20,6 +20,7 @@ class UpiNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) = record(sbn)
 
     private fun record(sbn: StatusBarNotification) {
+        if (sbn.packageName == GMAIL) return recordEmail(sbn)
         if (sbn.packageName !in PACKAGES) return
         val extras = sbn.notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
@@ -29,7 +30,26 @@ class UpiNotificationListener : NotificationListenerService() {
         NotificationLog.append(this, sbn.postTime, sbn.packageName, title, text)
     }
 
+    /**
+     * Gmail: keep only Amazon emails that mention an amount (Amazon Pay payment emails). Every other email
+     * is ignored and never stored. Several new emails can arrive as one notification with one line each.
+     */
+    private fun recordEmail(sbn: StatusBarNotification) {
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.map { it.toString() }.orEmpty()
+        val items = if (lines.isNotEmpty()) lines.map { "" to it } else listOf(title to body)
+        for ((from, text) in items) {
+            val all = "$from $text"
+            if (!AMAZON.containsMatchIn(all) || !MONEY.containsMatchIn(all)) continue
+            NotificationLog.append(this, sbn.postTime, GMAIL, from, text)
+        }
+    }
+
     private companion object {
+        const val GMAIL = "com.google.android.gm"
+        val AMAZON = Regex("amazon|apay", RegexOption.IGNORE_CASE)
         val MONEY = Regex("""₹|Rs\.?\s?\d|INR""", RegexOption.IGNORE_CASE)
         val PACKAGES = setOf(
             "com.google.android.apps.nbu.paisa.user", // Google Pay

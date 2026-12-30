@@ -22,6 +22,8 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var resumedOnce = false
+    // Payment to open, set when the app is launched from a spend notification; read once by the web UI
+    @Volatile var openRequest: String? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val smsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        takeOpenRequest(intent)
         val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val bg = Color.parseColor(if (dark) "#0e1116" else "#f4f6f8")
 
@@ -134,6 +137,18 @@ class MainActivity : ComponentActivity() {
         resumedOnce = true
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeOpenRequest(intent)
+    }
+
+    private fun takeOpenRequest(i: android.content.Intent?) {
+        if (i == null || !i.hasExtra(OPEN_TIME)) return
+        openRequest = org.json.JSONObject().put("time", i.getLongExtra(OPEN_TIME, 0)).put("amount", i.getDoubleExtra(OPEN_AMOUNT, 0.0)).toString()
+        i.removeExtra(OPEN_TIME)
+    }
+
     fun requestSms() = smsPermission.launch(android.Manifest.permission.READ_SMS)
 
     fun requestSpendAlerts() = alertPermissions.launch(
@@ -147,7 +162,9 @@ class MainActivity : ComponentActivity() {
 
     private fun js(code: String) = web.post { web.evaluateJavascript(code, null) }
 
-    private companion object {
-        const val APP_HOST = "appassets.androidplatform.net"
+    companion object {
+        const val OPEN_TIME = "kharcha.open_time"
+        const val OPEN_AMOUNT = "kharcha.open_amount"
+        private const val APP_HOST = "appassets.androidplatform.net"
     }
 }

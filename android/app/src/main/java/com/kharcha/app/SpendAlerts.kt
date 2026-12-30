@@ -141,13 +141,16 @@ object SpendAlerts {
             maximumFractionDigits = if (amount % 1.0 == 0.0) 0 else 2
         }.format(amount)
         val open = PendingIntent.getActivity(
-            ctx, id, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            ctx, id,
+            Intent(ctx, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(MainActivity.OPEN_TIME, time).putExtra(MainActivity.OPEN_AMOUNT, amount),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(if (name != null) "$rupees · $name" else "$rupees spent")
-            .setContentText(if (known != null) "Looks like ${ICONS[known] ?: ""} $known. Tap to confirm or pick another." else "What was this for?")
+            .setContentText(if (known != null) "Looks like ${ICONS[known] ?: ""} $known. Tap a button, or tap here for more categories." else "What was this for? Tap here for more categories.")
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)

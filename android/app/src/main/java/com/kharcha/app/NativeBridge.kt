@@ -101,6 +101,10 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun getNotifications(since: Double): String = NotificationLog.read(ctx, since.toLong())
 
+    /** {time, amount} of the payment whose notification was tapped, once; else "" */
+    @JavascriptInterface
+    fun takeOpenRequest(): String = activity.openRequest.also { activity.openRequest = null } ?: ""
+
     @JavascriptInterface
     fun spendAlertsEnabled(): Boolean = SpendAlerts.isEnabled(ctx)
 

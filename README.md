@@ -45,6 +45,7 @@ Everything in the green box happens on your phone. The dashed purple line is the
 - 📩 **Reads your bank SMS automatically:** HDFC, ICICI, SBI, Axis, Kotak and 40+ other banks, credit cards, UPI and Amazon Pay.
 - 🏷️ **Sorts every payment into categories:** groceries, food, travel, rent, shopping, bills, health and more, plus your own categories.
 - 🔔 **Asks you right after you pay:** a notification with three category buttons appears when a payment SMS arrives. One tap and it's sorted.
+- 📧 **Catches Amazon Pay payments that never send an SMS.** Amazon emails you instead, and Kharcha reads that email's Gmail notification on the phone (never your inbox). Other emails are ignored and never stored.
 - 📲 **Finds real names behind hidden UPI IDs.** It matches GPay/PhonePe payment notifications, so `*cnoz@paytm` becomes "Apollo Pharmacy".
 - 🧠 **Learns from you.** Label a payee once and every past and future payment to them follows. Similar unknown payments are guessed for you.
 - 📊 **Shows where it went:**
@@ -71,6 +72,7 @@ Everything in the green box happens on your phone. The dashed purple line is the
 Kharcha has no server, no account and no analytics. **With AI off (the default), nothing leaves your phone.**
 
 - SMS are read **on the phone** and are never uploaded or copied anywhere, even with AI on.
+- From Gmail it only notices **notifications for Amazon payment emails**; it never opens your mailbox, and every other email is ignored.
 - Labels, categories and settings live in the app's private storage.
 - Android cloud backup is **turned off** for the app.
 - The app can only talk to one website, Google Gemini, and only after you add your own key.
