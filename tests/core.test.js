@@ -329,3 +329,16 @@ test('Amazon email notifications are recorded but never counted as payments (unt
   assert.equal(txns.length, 0);
   assert.equal(core.isAmazonEmail(notifications[0]), true);
 });
+
+test('Amazon app notifications for Amazon Pay balance payments count as spends and update the balance, without doubling an SMS', () => {
+  const T = 1_798_613_050_748;
+  const amz = (time, amt, bal) => ({ time, pkg: 'in.amazon.mShop.android.shopping', title: `Rs ${amt} was paid on Amazon.in`,
+    text: `Payment of Rs ${amt} using Amazon Pay Balance is successful at Amazon.in. Updated Balance: Rs ${bal}. For help/stmt: https://www.amazon.in/cstxn` });
+  const sms = [{ id: 1, address: 'VA-QCAMZN-S', date: T + 60_000, body: 'Payment of Rs 281.00 using Apay balance is successful at A.in. Updated balance is Rs 6662.98. If not u? Pls call 18004196040 - SMS via Pine Labs' }];
+  const { txns } = core.buildTransactions(sms, {}, {}, { notifications: [amz(T, '281.00', '6662.98'), amz(T + 2e8, '298.00', '5160.59')] });
+  const debits = txns.filter((t) => t.direction === 'debit');
+  assert.equal(debits.length, 2);
+  const n = debits.find((t) => String(t.id).startsWith('amzn:'));
+  assert.deepEqual([n.amount, n.name, n.category], [298, 'Amazon', 'Shopping']);
+  assert.equal(core.walletBalances(txns)['Amazon Pay balance'].balance, 5160.59);
+});

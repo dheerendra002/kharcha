@@ -45,6 +45,7 @@ Everything in the green box happens on your phone. The dashed purple line is the
 - 📩 **Reads your bank SMS automatically:** HDFC, ICICI, SBI, Axis, Kotak and 40+ other banks, credit cards, UPI and Amazon Pay.
 - 🏷️ **Sorts every payment into categories:** groceries, food, travel, rent, shopping, bills, health and more, plus your own categories.
 - 🔔 **Asks you right after you pay:** a notification with three category buttons appears when a payment SMS arrives. One tap and it's sorted.
+- 🛒 **Catches Amazon Pay balance payments.** Amazon rarely texts these any more, but the Amazon app's payment notification is read on the phone, and it also keeps your Amazon Pay balance current.
 - 📲 **Finds real names behind hidden UPI IDs.** It matches GPay/PhonePe payment notifications, so `*cnoz@paytm` becomes "Apollo Pharmacy".
 - 🧠 **Learns from you.** Label a payee once and every past and future payment to them follows. Similar unknown payments are guessed for you.
 - 📊 **Shows where it went:**

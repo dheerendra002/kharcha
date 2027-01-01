@@ -82,8 +82,10 @@
   const WALLETS = [
     {
       name: 'Amazon Pay balance',
-      re: /Payment of (?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?) using Apay balance is successful at (.+?)\.\s*(?:Updated|Latest) balance is (?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?)/i,
-      payee: (m) => (/^A\.in$/i.test(m[2].trim()) ? 'Amazon' : m[2].trim()),
+      // SMS: "...using Apay balance is successful at A.in. Updated balance is Rs 9254.00"
+      // Amazon app notification: "...using Amazon Pay Balance is successful at Amazon.in. Updated Balance: Rs 6662.98"
+      re: /Payment of (?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?) using (?:Apay|Amazon Pay) balance is successful at (.+?)\.\s*(?:Updated|Latest) balance(?: is|:)\s*(?:Rs\.?|INR|₹)\s*([\d,]+(?:\.\d{1,2})?)/i,
+      payee: (m) => (/^(A|Amazon)\.in$/i.test(m[2].trim()) ? 'Amazon' : m[2].trim()),
     },
   ];
   const num = (s) => parseFloat(String(s).replace(/,/g, ''));
@@ -518,6 +520,17 @@
         seen.add(k);
       }
       parsed.push({ id: sms.id, date: sms.date, bank, body: sms.body, ...p });
+    }
+    // Amazon app notifications for Amazon Pay balance payments: often the only record (no SMS since Dec 2026).
+    // Skipped when an Amazon SMS already reported the same payment.
+    const AMAZON_APP = 'in.amazon.mShop.android.shopping';
+    for (const n of o.notifications || []) {
+      if (n.pkg !== AMAZON_APP) continue;
+      const w = parseWallet(String(n.text || '').replace(/\s+/g, ' '));
+      if (!w) continue;
+      const dup = parsed.some((t) => t.wallet === w.wallet && Math.abs(t.amount - w.amount) < 0.01
+        && Math.abs(t.balance - w.balance) < 0.01 && Math.abs(t.date - n.time) < 60 * 60 * 1000);
+      if (!dup) parsed.push({ id: 'amzn:' + n.time, date: n.time, bank: 'Amazon Pay', body: n.text, ...w });
     }
     const matched = o.notifications && o.notifications.length
       ? matchNotifications(parsed, o.notifications)
