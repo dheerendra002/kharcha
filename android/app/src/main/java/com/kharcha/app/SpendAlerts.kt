@@ -23,6 +23,7 @@ import java.util.Locale
  * The full parser lives in web/core.js; this is only a light first pass to decide whether to ask.
  */
 object SpendAlerts {
+    const val TYPED_KEY = "typed_category"
     private const val PREFS = "spend_alerts"
     private const val CHANNEL = "spends"
     private const val UPI_WINDOW = 15 * 60 * 1000L
@@ -125,7 +126,7 @@ object SpendAlerts {
         val prof = profile(ctx)
         val known = listOfNotNull(name, spend.payee).firstNotNullOfOrNull { prof.optJSONObject("known")?.optString(quickKey(it))?.takeIf { c -> c.isNotEmpty() } }
         val top = prof.optJSONArray("top")?.let { a -> List(a.length()) { a.getString(it) } }?.ifEmpty { null } ?: DEFAULT_TOP
-        val choices = (listOfNotNull(known) + top).distinct().take(3)
+        val choices = (listOfNotNull(known) + top).distinct().take(2)
         show(ctx, now, spend.amount, name, known, choices)
     }
 
@@ -150,7 +151,7 @@ object SpendAlerts {
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(if (name != null) "$rupees · $name" else "$rupees spent")
-            .setContentText(if (known != null) "Looks like ${ICONS[known] ?: ""} $known. Tap a button, or tap here for more categories." else "What was this for? Tap here for more categories.")
+            .setContentText(if (known != null) "Looks like ${ICONS[known] ?: ""} $known. Pick one, or type any category under Other." else "What was this for? Pick one, or type any category under Other.")
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
@@ -161,6 +162,16 @@ object SpendAlerts {
             val pi = PendingIntent.getBroadcast(ctx, id * 4 + i, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             b.addAction(0, "${ICONS[cat] ?: ""} $cat".trim(), pi)
         }
+        // Third button: type any category (existing or new) right in the notification
+        val typeIntent = Intent(ctx, QuickLabelReceiver::class.java)
+            .putExtra("id", "$time-typed").putExtra("time", time).putExtra("amount", amount)
+            .putExtra("payee", name).putExtra("notifId", id)
+        // Must be mutable so Android can attach the typed text
+        val typePi = PendingIntent.getBroadcast(ctx, id * 4 + 3, typeIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val input = androidx.core.app.RemoteInput.Builder(TYPED_KEY).setLabel("Category, e.g. Pets").build()
+        b.addAction(
+            NotificationCompat.Action.Builder(0, "✏️ Other…", typePi).addRemoteInput(input).setAllowGeneratedReplies(false).build(),
+        )
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ||
             android.os.Build.VERSION.SDK_INT < 33
         ) NotificationManagerCompat.from(ctx).notify(id, b.build())
@@ -206,7 +217,9 @@ class SmsReceiver : BroadcastReceiver() {
 
 class QuickLabelReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        val category = intent.getStringExtra("category") ?: return
+        val typed = androidx.core.app.RemoteInput.getResultsFromIntent(intent)?.getCharSequence(SpendAlerts.TYPED_KEY)
+            ?.toString()?.trim()?.replace(Regex("\\s+"), " ")?.take(24)?.takeIf { it.isNotEmpty() }
+        val category = typed ?: intent.getStringExtra("category") ?: return
         SpendAlerts.addPending(
             ctx, intent.getStringExtra("id") ?: return, intent.getLongExtra("time", 0),
             intent.getDoubleExtra("amount", 0.0), category, intent.getStringExtra("payee"),

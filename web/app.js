@@ -165,7 +165,8 @@
     try { pending = JSON.parse(Native.getQuickLabels() || '[]'); } catch (e) { return false; }
     if (!pending.length) return false;
     const matches = K.matchQuickLabels(txns, pending);
-    for (const m of matches) overrides[m.txnId] = m.category;
+    // A category typed in the notification may be new, or an existing one in different case
+    for (const m of matches) overrides[m.txnId] = addCategory(m.category);
     // Drop matched ones, and unmatched ones older than 3 days (SMS outside the history window or deleted)
     const done = new Set(matches.map((m) => m.id));
     pending.forEach((p) => { if (Date.now() - p.time > 3 * DAY) done.add(p.id); });
